@@ -93,7 +93,7 @@ function App() {
     // 로그아웃
     const handleLogout = async () => {
         try {
-            await apiRequest("/logout", {
+            await apiRequest("/api/auth/logout", {
                 method: "POST"
             });
 
@@ -161,10 +161,21 @@ function App() {
 
     // 게시글 수정
     const handleEditBoard = (board) => {
-        alert(
-            "게시글 수정 API가 아직 준비되지 않았습니다.\n" +
-            "추후 수정 API 연결 후 사용할 수 있습니다."
-        );
+      //로그인 하자ㅣ 않은 상태면 로그인으로 보냄
+        if(!user) {
+          alert("로그인 후 이용할 수 있습니다.");
+          setPage("login");
+          return;
+        }
+
+        //글쓴이와 로그인한 유저가 같은지 확인
+        if(user.username !== BoardDetail.author?.username) {
+          alert("게시글 작성자만 수정할 수 있습니다.");
+          return;
+        }
+
+        selectedBoard(board);
+        setPage("edit");
     };
 
     // 게시글 선택
