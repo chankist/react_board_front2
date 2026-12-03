@@ -15,10 +15,12 @@ import {
     login,
     signup,
     createBoard,
-    deleteBoard
+    deleteBoard,
+    updateBoard
 } from "./api/api";
 
 import "./App.css";
+import BoardEdit from "./components/BoardEdit";
 
 function App() {
 
@@ -178,6 +180,32 @@ function App() {
         setPage("edit");
     };
 
+    //게시글 수정 처리
+    const handelUpdateBoard = async (boardData) => {
+      try {
+        //백엔드에 게시글 수정 요청
+        const updateBoard = await updateBoard (
+          selectedBoard.id,
+          boardData
+        );
+
+        alert("게시글이 수정 되었습니다.");
+
+        //게시글 목록 다시 불러오기
+        await loadBoards();
+
+        //수정도니 게시글 상세화면에 다시 표시
+        setSelectedBoard(updateBoard);
+
+        //상세화면으로 이동
+        setPage("detail");
+        
+      } catch (err) {
+          alert("게시글을 찾을수 없습니다.");
+      }
+    }
+
+
     // 게시글 선택
     const handleSelectBoard = (board) => {
         setSelectedBoard(board);
@@ -325,6 +353,11 @@ function App() {
                         onLogin={() => setPage("login")}
                     />
                 );
+
+            case "edit":
+              return (
+                <BoardEdit board={selectedBoard} onSave={handleEditBoard} onCancel={()=>setPage("detail")} />
+              )
 
             default:
                 return renderHome();
